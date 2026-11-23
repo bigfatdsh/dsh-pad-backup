@@ -59,10 +59,13 @@ const log = (...a) => console.log(...a)
 /** 在 profile patch 里按 id 替换/追加一段顶层 override，保留其它条目。 */
 function upsertOverride(text, id, block) {
   const lines = text.split('\n')
-  const start = lines.findIndex((line) => line.startsWith(`- id: ${id}`))
+  const idLine = lines.findIndex((line) => line.startsWith(`- id: ${id}`))
   const blockLines = block.replace(/^\n+/, '').replace(/\s*$/, '').split('\n')
-  if (start === -1) return text.replace(/\s*$/, '\n') + blockLines.join('\n') + '\n'
-  let end = start + 1
+  if (idLine === -1) return text.replace(/\s*$/, '\n') + blockLines.join('\n') + '\n'
+  // 连同紧贴在上面的注释一起替换，否则每跑一次 restore 就多一行注释。
+  let start = idLine
+  while (start > 0 && lines[start - 1].startsWith('#')) start -= 1
+  let end = idLine + 1
   while (end < lines.length && !lines[end].startsWith('- id: ')) end += 1
   return [...lines.slice(0, start), ...blockLines, '', ...lines.slice(end)].join('\n').replace(/\n{3,}/g, '\n\n')
 }

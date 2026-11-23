@@ -15,7 +15,7 @@
 | dsh-optimizer | 4.8.0 | 精简化输出、推理等级 auto、花费预警 | 全功能 |
 | dsh-plugin-fast | 1.0.0 | 一次调用装插件 + 体检（`plugin_install_fast` / `plugin_doctor`） | 全功能（已修手机版路径探测） |
 | dsh-session-cost | 1.1.0 | 本轮 / 本会话花费、峰谷价 | 数据随会话；展示在网页端 |
-| dsh-tool-token-optimizer | 1.0.16 | 工具结果落盘前压缩（省 token） | 全功能 |
+| dsh-tool-token-optimizer | 1.1.0 | 工具结果落盘前压缩（省 token） | 全功能 |
 | dsh-cookie-guard | 1.0.0 | 清理登录 Cookie 累积，防 Web UI 打不开 | 全功能（网页模式下最有用） |
 | dsh-context | 0.82.1 | Context 标签页、`/context` 命令、上下文看板 | 命令与工具可用；标签页在网页端 |
 | dsh-univer-office | 0.3.7 | Univer 文档 / 表格 / 幻灯片工具（`.univer` 与 xlsx/docx/pptx 导入导出） | 全功能；预览截图需要 Chromium，这台没装 |
@@ -23,7 +23,7 @@
 | dsh-whale-widget | 0.4.2 | 右下角余额 / 用量小鲸鱼挂件 | 只在网页模式可见 |
 | dsh-pet | 0.4.9 | 桌宠：网页内宠物、余额气泡、碎碎念、陪你聊天 | 网页模式可见；桌面窗口与托盘自动跳过 |
 | dsh-pet-bibo-voice | 0.1.0 | 给桌宠加「哔哔啵啵」语音（bibo/fish，本地合成） | 全功能，不联网不调 TTS |
-| dsh-wpac | 0.8.3 | WPAC 预设（W/P/A/C 四要素先补全再交付） | 预设 + `wpac` 技能 |
+| dsh-wpac | 0.9.0 | WPAC 预设（W/P/A/C 四要素先补全再交付） | 预设 + `wpac` 技能 |
 
 加载顺序（bundle 层顺序 = 覆盖顺序）：
 
@@ -124,3 +124,125 @@ node rollback.mjs --yes
 - **碎碎念会花 token**：每次生成是一次模型调用，已从 5 分钟一次放宽到 30 分钟一次；嫌多就在 `~/.dsh/dsh-pet/main-config.jsonc` 把 `whisperEnabled` 改 `false`。
 - **vendor 是冻结副本**：插件版本锁在这里，不会自己跟着 npm 更新；DSH 升级后要重跑 `restore.mjs`，wpac 还要再跑一次 `adapt-tools.mjs`。
 - **记忆是新的**：`~/.agent-memory` 从空开始，要重新攒。
+
+## 八、全面体检与修复（2026-11-19）
+
+这一轮不改插件取舍，只把「装着的 14 个」逐个跑过测试与自检，并把体检自动化。结论：**17 个 bundle 全部装载，组合树 / 模块解析 / 覆盖行 / client 入口全部通过；修掉 2 个会随设备不同而失败的问题，清掉 658 个 macOS 垃圾文件。**
+
+### 体检结果
+
+| 项 | 结果 |
+|---|---|
+| `plugin_doctor` | `ok: true`，17 个 bundle，0 缺失 import / peer |
+| 组合树（含 App 的 5 个启动 `--patch`） | 221 行、213 个模块引用，全部可解析，无重复 id |
+| profile 的 3 条覆盖（模型 / memory-lite / welcomeNotice） | 全部命中真实 row id |
+| 插件自带测试 | exec-optimizer / optimizer / pet-bibo-voice / tool-token / univer-turbo / cookie-guard / wpac 全过；session-cost 修后 64/64 |
+| client 入口 | 10 个声明 `dsh.client` 的插件都有入口文件，`verify-client-bundle` 通过 |
+| 隔离启动 | 独立 `DSH_HOME` + 随机端口启动，零激活失败 |
+
+### 修了什么
+
+1. **dsh-session-cost 的测试重放会 OOM（真问题）**。`decodeSessionFile` 按 zstd 魔数扫描每个帧起点、再从该起点解压到文件尾；手机上的会话是几百个拼接帧（当前 4 个会话 107–809 帧），内存按「帧数 × 文件大小」涨，800 帧那个直接吃满 2 GB 堆。改成整缓冲一次解压（Node 的 zstd 会顺序读完所有拼接帧），测试从 OOM 变成 64/64、269 ms。只动测试辅助函数，不改运行时代码。
+2. **dsh-wpac 的自检在 dsh-go 上永远「跳过 / 失败」（适配问题）**。`verify.mjs` 与 `adapt-tools.mjs` 只认桌面 / iOS 的引擎位置（`nodejs-project`、`app.asar`），不认识 dsh-go 的 `/opt/dsh`：于是找不到 `yaml`、读不到 standard，报「找不到 yaml 包」「没有 Loader 行」两个假失败，工具面是否过期也永远没人查。把 `/opt/dsh` 加进引擎根后，`verify.mjs` 全过，`adapt-tools.mjs` 能对宿主 standard 做真实比对：**116 行工具面一致**。
+3. **清垃圾**：vendor 与 payload 里 658 个 AppleDouble `._*`（含 `.DS_Store`）删掉；原始 `backup/` 快照不动。这些文件会让打包、glob、diff 产生噪声，1.3 MB 白占。
+
+### 架构：一条命令体检
+
+新增 `verify.mjs`，装完 / 升级后跑：
+
+```sh
+node verify.mjs --profile web
+# 连带 App 的启动覆盖一起查（手机上的真实组合）：
+node verify.mjs --profile web \
+  --patch /etc/dsh-app/dsh-web.patch.yml --patch /opt/dsh-app/speech.patch.yml \
+  --patch /opt/dsh-app/auth/auth.patch.yml --patch /opt/dsh-app/search.patch.yml \
+  --patch /opt/dsh-app/phone/phone.patch.yml
+```
+
+它检查的是「真正会被加载的那棵树」：`dsh --dump-config` → 每个 bundle 可解析、client 入口存在、组合树每个 name 可解析、无重复 id、profile 覆盖行命中、无 `._` 垃圾。`restore.mjs` 最后会自动跑一遍；失败会打印 `✗` 行并以非零退出。
+
+### 分层与所有权（避免两套逻辑打架）
+
+| 层 | 谁负责 | 手机上的取值 |
+|---|---|---|
+| 模型选择 | profile `agent-default-model` | deepseek-flash / reasoning high |
+| 工具结果大小 | `dsh-tool-token-optimizer`（最终 1,600 字符） | exec-optimizer 的 8,192 只是「落盘上限」，实测不冲突 |
+| 并行 / 重试 / 防复读 / JSON 压缩 | `dsh-exec-optimizer` | 6 个 Default 开；按需加载、自动压缩关 |
+| 精简化 / 推理 auto / 花费预警 | `dsh-optimizer` | 四个 Default 都关，只留设置面板，避免和第二套逻辑抢同一请求 |
+| 会话花费数字 | `dsh-session-cost`（投影） | 数据随会话；展示在网页端 |
+| 记忆 | `@alanzhao/dsh-memory-lite` | 80 轮 / 45 分钟、schemaMinimal |
+| 上下文看板 | `dsh-context` | 网页端标签页；`/context` |
+| 文档 / 表格 / 幻灯片 | univer-office + univer-turbo | 单一 `univer` 门面；PDF / 截图依赖 Chromium，本机没有，会明确报 BROWSER_UNAVAILABLE |
+| 预设 | `dsh-wpac` | 23 行工具面与 standard 同步 |
+
+升级 DSH 后的固定动作：`restore.mjs`（会自检）→ 重启引擎 → `plugin_doctor`。wpac 若报工具面过期，再跑 `node vendor/dsh-wpac/scripts/adapt-tools.mjs --write`。
+
+### 仍然存在的限制（不是这次能修的）
+
+- **网页端 UI 在原生界面不可见**：花费行、Context 标签页、记忆胶囊、桌宠、鲸鱼挂件都长在 Harness Web UI；Flutter 原生界面只显示工具与命令结果。要原生可见，得另写 dsh-go 原生插件（胶囊 / 状态条 / 面板），那是另一个工程。
+- **univer 的 PDF / 截图 / SVG 文字测量需要本机 Chromium**：Android proot 里没有可用的 Chrome（Chrome for Testing 不提供 linux-arm64，Ubuntu 的 chromium 是 snap 包）。相关工具会报明确错误，其余表格 / 文档 / 幻灯片编辑不受影响。
+- **vendor 是冻结副本**：不会跟 npm 自动更新；升级 DSH 后按上面的固定动作重跑。
+
+## 九、wpac 0.8.4（本轮升级）
+
+上游 `bigfatdsh/dsh-wpac` 的 main 与 npm 都还停在 **0.8.3**（最后提交 2026-11-15，没有 0.8.4 的 tag / release / 包）。这份 0.8.4 是「0.8.3 + dsh-go 适配修复」的本地版本，不是从上游下载的。
+
+改了什么：
+
+- `verify.mjs` / `adapt-tools.mjs` 的引擎根加 `/opt/dsh`，但排在候选最后：桌面版存在时仍用桌面引擎，不会被 dsh-go 抢走；自检不再误报「找不到 yaml」「没有 Loader 行」，并能真正比对宿主 standard（116 行一致）。
+- `install-skill.mjs` 复制技能时过滤 `._*` / `.DS_Store`，不再把 macOS 垃圾带进 `~/.dsh/skills/wpac`。
+- 自检输出里打印它实际使用的引擎根，换设备一眼能看出找错位置。
+- README 补 dsh-go 的安装步骤。
+- 版本号 0.8.4，CHANGELOG 增 0.8.4 段。
+
+升级前做了这些检查，全过后才替换：
+
+- `verify.mjs` 全部通过（含手机端渲染断言）
+- `adapt-tools.mjs --check`：116 行工具面与 standard 一致
+- `test-mobile.mjs` / `test-flow.mjs` / `test-review.mjs` / `smoke.mjs` 全过
+- `plugin_doctor`：17 个 bundle，0 缺失
+- `dsh --dump-config`：预设行在，组合通过
+- 隔离 `DSH_HOME` 冷启动：零激活失败
+- 只改了 5 个文件（package / CHANGELOG / README / 2 个脚本），`lib/client.js` 与工具面未动
+
+已推送到 `bigfatdsh/dsh-wpac` 的 `main`（6 个文件：package / CHANGELOG / README / verify / adapt-tools / install-skill）。**`cordis.patch.yml` 没有推**——手机这份为 rc.1 去掉了 `tool-office`，桌面 main 那份是 rc.3 的工具面，推上去会把 PC 的预设改坏；发布时用远端 patch 做了隔离。
+
+回滚：`/root/workspace/backups/dsh-wpac-0.8.3-20261119-211928.tgz`，解到 `vendor/` 覆盖即可。
+
+## 十、工具结果优化 1.1.0 + wpac 0.9.0（2026-11-23）
+
+### dsh-tool-token-optimizer 1.1.0
+
+上游这版是「同样预算、信息更全、可恢复」：长行不再切成伪行、尾段不会只剩两个字符、说明行的
+`lines a-b` 与 `M lines` 对得上、多文本块不再突破预算、被丢掉的报错会点名；新增把裁掉的中段
+落盘，说明行给出可直接 `read` 的路径。
+
+手机侧只改了一处设备预算，其余完全沿用上游：
+
+- `recovery` 开（spill），`recoveryTtlHours` 168 → **72**，`recoveryMaxMB` 200 → **64**。
+- 这条覆盖写在 profile 的 `cordis.patch.yml`，不写进 vendor；`restore.mjs` 会按 id upsert
+  这段覆盖，所以从 1.0.x 备份恢复也能拿到新字段。
+- 运行时 90 个测试通过、21 个跳过（需要真实会话的用例）；落盘/去重/清理单独验过。
+
+### dsh-wpac 0.9.0
+
+上游新增「总体意见」、修了多余的『其他（你填）』选项、弹窗 toast / 轮询 / 快捷键的稳定性；
+0.8.4 的 `/opt/dsh` 引擎根适配已并入上游。手机侧只做工具面回退：
+
+- 上游 `cordis.patch.yml` 是 rc.3 的 123 行（含 `tool-office`），本机 rc.1 没有这个包；
+  用 `adapt-tools.mjs --write` 重新同步成 **120 行**（116 行 standard + persona/tools 等 4 行），
+  再 `--check` 确认一致。
+- 技能重装到 `~/.dsh/skills/wpac`（SKILL.md 21,328 字节）。
+- `verify`、`smoke`、`test-mobile`、`test-flow`、`test-review` 全过；preset 弹窗在窄屏仍是竖排铺满。
+
+### 验证与生效
+
+- `plugin_doctor`：17 个 bundle，0 缺失；`verify.mjs`：全部通过，4 条覆盖全部命中。
+- `dsh --dump-config`：token 优化器的手机预算已写入，wpac 预设行在。
+- 隔离 `DSH_HOME` 冷启动：零激活失败。
+- **这次改了运行时 `lib/`，要重启一次引擎才完整生效**（设置 › 插件 › 需要重启引擎）。
+
+回滚：
+
+- `dsh-tool-token-optimizer` → `/root/workspace/backups/dsh-tool-token-optimizer-1.0.16-20261123-185220.tgz`
+- `dsh-wpac` → `/root/workspace/backups/dsh-wpac-0.8.4-20261123-185231.tgz`

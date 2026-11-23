@@ -55,6 +55,18 @@ const BUNDLES = [
 const BASE = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-experimental-voice-input-bundle']
 
 const log = (...a) => console.log(...a)
+
+/** 在 profile patch 里按 id 替换/追加一段顶层 override，保留其它条目。 */
+function upsertOverride(text, id, block) {
+  const lines = text.split('\n')
+  const start = lines.findIndex((line) => line.startsWith(`- id: ${id}`))
+  const blockLines = block.replace(/^\n+/, '').replace(/\s*$/, '').split('\n')
+  if (start === -1) return text.replace(/\s*$/, '\n') + blockLines.join('\n') + '\n'
+  let end = start + 1
+  while (end < lines.length && !lines[end].startsWith('- id: ')) end += 1
+  return [...lines.slice(0, start), ...blockLines, '', ...lines.slice(end)].join('\n').replace(/\n{3,}/g, '\n\n')
+}
+
 const run = (cmd, args, cwd) => {
   log(`$ ${cmd} ${args.join(' ')}`)
   if (dry) return ''
@@ -125,9 +137,9 @@ for (const [file, target] of [
   if (!dry) cpSync(join(root, 'settings', file), target)
 }
 
-// 5. profile 覆盖层：手机端把 memory-lite 的抽取窗口放宽、schema 精简
+// 5. profile 覆盖层：手机适配只写这一层，vendor 里保留上游默认值
 const patchFile = join(profile, 'cordis.patch.yml')
-const patchText = existsSync(patchFile) ? readFileSync(patchFile, 'utf8') : ''
+let patchText = existsSync(patchFile) ? readFileSync(patchFile, 'utf8') : ''
 if (!patchText.includes('id: memory-lite')) {
   const block = `
 # ── 手机适配层（bigfatdsh 用户备份还原后加的本地覆盖）──
@@ -142,10 +154,32 @@ if (!patchText.includes('id: memory-lite')) {
       schemaMinimal: true
 `
   log(`追加 memory-lite 覆盖 → ${patchFile}`)
-  if (!dry) writeFileSync(patchFile, patchText.replace(/\s*$/, '\n') + block)
+  patchText = upsertOverride(patchText, 'memory-lite', block)
+  if (!dry) writeFileSync(patchFile, patchText)
 } else {
   log('memory-lite 覆盖已存在，跳过')
 }
+
+// 5b. 工具结果落盘：上游 1.1.0 默认 200 MB / 7 天，手机收紧到 64 MB / 72 小时。
+//     每次都 upsert，保证从 1.0.x 备份升级时也能拿到新字段。
+const ttoBlock = `
+# tool-token-optimizer：被裁掉的中段可落盘取回。手机给 64 MB / 72 小时上限。
+- id: tool-token-optimizer
+  name: dsh-tool-token-optimizer
+  config:
+    inlineChars: 1200
+    importantBudgetRatio: 0.4
+    headRatio: 0.55
+    tailRatio: 0.35
+    toolBudgets: {}
+    logSavings: false
+    recovery: spill
+    recoveryTtlHours: 72
+    recoveryMaxMB: 64
+`
+patchText = upsertOverride(patchText, 'tool-token-optimizer', ttoBlock)
+log(`同步 tool-token-optimizer 手机覆盖 → ${patchFile}`)
+if (!dry) writeFileSync(patchFile, patchText)
 
 // 6. 桌宠：手机上没有图形显示，桌面 helper 会被自动跳过；这里把配置调成手机尺寸 + 降频
 const petConfig = join(DSH_HOME, 'dsh-pet', 'main-config.jsonc')
@@ -168,5 +202,15 @@ if (existsSync(petConfig)) {
 // 7. wpac 技能装进技能根目录
 log('安装 wpac 技能')
 run(process.execPath, [join(vendorDir, 'dsh-wpac', 'scripts', 'install-skill.mjs')], root)
+
+// 8. 自检：组合树、模块解析、client 入口、覆盖行、垃圾文件
+if (!dry) {
+  log('\n体检（verify.mjs）')
+  try {
+    process.stdout.write(run(process.execPath, [join(root, 'verify.mjs'), '--profile', profileName], root))
+  } catch (error) {
+    log('体检有失败项，见上面的 ✗ 行；修完再重启 App。')
+  }
+}
 
 log('\n完成。重启 App 后生效；自检：dsh plugin doctor / 插件面板 或 plugin_doctor 工具。')

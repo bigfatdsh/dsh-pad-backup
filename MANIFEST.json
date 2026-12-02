@@ -1,1 +1,28 @@
-{"name": "dsh-pad-backup", "kind": "手机 / 平板 dsh-go 适配版用户备份", "source": "https://github.com/bigfatdsh/dsh-user-backup", "dsh": "0.2.2-rc.1", "profile": "web", "plugins": ["dsh-cookie-guard@1.0.0", "dsh-exec-optimizer@1.1.0", "@alanzhao/dsh-memory-lite@0.4.1-adapted.1", "dsh-optimizer@4.8.0", "dsh-pet-bibo-voice@0.1.0", "dsh-plugin-fast@1.0.0", "dsh-session-cost@1.1.0", "dsh-tool-token-optimizer@1.1.0", "dsh-univer-turbo@1.0.10", "dsh-wpac@0.9.0"], "restore": "tar -xzf payload.tar.gz && node restore.mjs", "updatedAt": "2026-11-23T10:55:14.624Z"}
+{
+  "name": "dsh-pad-backup",
+  "kind": "手机 / 平板 dsh-go 适配版用户备份",
+  "source": "https://github.com/bigfatdsh/dsh-user-backup",
+  "dsh": "0.2.2-rc.1",
+  "profile": "web",
+  "plugins": [
+    "dsh-exec-optimizer@1.1.0",
+    "@alanzhao/dsh-memory-lite@0.4.1-adapted.1",
+    "dsh-plugin-fast@1.0.0",
+    "dsh-session-cost@1.1.0",
+    "dsh-tool-token-optimizer@1.1.0",
+    "dsh-cookie-guard@1.0.0",
+    "dsh-univer-office@0.3.7",
+    "dsh-univer-turbo@1.0.10",
+    "dsh-wpac@0.9.0",
+    "dsh-context@0.82.1",
+    "dsh-whale-widget@0.4.2",
+    "dsh-pet@0.4.9",
+    "dsh-pet-bibo-voice@0.1.0"
+  ],
+  "excluded": [
+    "dsh-ths",
+    "dsh-optimizer"
+  ],
+  "restore": "tar -xzf payload.tar.gz && node restore.mjs",
+  "updatedAt": "2026-12-02T13:10:00.000Z"
+}

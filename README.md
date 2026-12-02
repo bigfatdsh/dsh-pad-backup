@@ -4,7 +4,7 @@
 
 - 备份原环境：DSH 0.2.2-rc.3 · macOS arm64 · Node 24 · profile `desktop`
 - 本机环境：dsh-go App 1.1.0 · DSH 0.2.2-rc.1 · Node 24.22.1 · Android 16（arm64, proot）· profile `web`
-- 结果：**14 个插件**（另 3 个内置 bundle 原样保留）全部装载成功，体检 17/17 通过
+- 结果：**13 个插件**（另 3 个内置 bundle 原样保留）全部装载成功，体检 16/16 通过
 
 ## 一、装了什么
 
@@ -12,7 +12,6 @@
 |---|---|---|---|
 | dsh-exec-optimizer | 1.1.0 | 并行 / 重试 / 截断 / 按需加载 / 防复读 | 全功能 |
 | @alanzhao/dsh-memory-lite | 0.4.1-adapted.1 | 跨会话 Markdown 记忆 + 5 个记忆工具 | 工具全功能；标题栏胶囊属于网页端 |
-| dsh-optimizer | 4.8.0 | 精简化输出、推理等级 auto、花费预警 | 全功能 |
 | dsh-plugin-fast | 1.0.0 | 一次调用装插件 + 体检（`plugin_install_fast` / `plugin_doctor`） | 全功能（已修手机版路径探测） |
 | dsh-session-cost | 1.1.0 | 本轮 / 本会话花费、峰谷价 | 数据随会话；展示在网页端 |
 | dsh-tool-token-optimizer | 1.1.0 | 工具结果落盘前压缩（省 token） | 全功能 |
@@ -33,7 +32,6 @@
 @deepseek-ai/dsh-experimental-voice-input-bundle
 dsh-exec-optimizer
 @alanzhao/dsh-memory-lite
-dsh-optimizer
 dsh-plugin-fast
 dsh-session-cost
 dsh-tool-token-optimizer
@@ -54,6 +52,8 @@ dsh-pet-bibo-voice
 | dsh-fish 0.6.1 | 你同意舍弃（大肥鱼本体，桌面 / B站 / 微信链路） |
 | dsh-fish-memory 0.1.0 | 同上；它的 patch 里还写死了 `/Users/yangletian/...` 三处路径 |
 | dsh-yishi-whale 0.4.26-whale.1 | 你同意舍弃（跨会话记忆只挂 whale-lean 预设） |
+| dsh-optimizer 4.8.0 | 2026-12-02 从本机 profile 移除（输出精简 / 推理 auto 与 exec-optimizer 重叠），备份同步为不含 |
+| dsh-ths 0.19.1 | 本机开发的同花顺桥接插件（`link:/root/开发/dsh-ths`），按你的要求不进备份 |
 | dsh-orb 0.2.0 | Electron 桌面悬浮球，149 MB，手机没有桌面环境 |
 | dsh-computer-use-turbo 1.0.0 | 面向桌面 Computer Use（截图/键鼠）；手机上走 MCP 手机操控，链路不同 |
 | dsh-sd-bridge-mac 1.0.0 | macOS 本地 A1111 桥，手机上既没有 webui 也没有模型 |
@@ -87,7 +87,7 @@ dsh-pet-bibo-voice
 ## 四、验证
 
 - `dsh --profile web --dump-config`：组合通过，`memory-lite` 覆盖行已生效（写入的是 80/45 + schemaMinimal）
-- `plugin_doctor`：`ok: true`，17 个 bundle（3 内置 + 14 安装）无缺失 import / peer
+- `plugin_doctor`：`ok: true`，16 个 bundle（3 内置 + 13 安装）无缺失 import / peer
 - 用 profile 副本在隔离 `DSH_HOME` 启动 `dsh web`：**零** `did not activate` 警告（有插件导入失败时 DSH 一定会打这条）
 - `~/.dsh/skills` 里已出现 `wpac`
 
@@ -97,8 +97,8 @@ dsh-pet-bibo-voice
 
 重启入口：`设置 › 插件` 里会提示「需要重启引擎」，点它即可（会中断进行中的回复）。然后按这三条自检：
 
-1. 对 Agent 说「跑一下 plugin_doctor」→ 应返回 `ok: true`、17 个 bundle；
-2. `设置 › 插件 › 已安装` 里能看到新装的 14 个插件；只适用网页版的几个（session-cost / context / memory-lite 的面板）要按页面提示点「显示网页版插件」才列出来；
+1. 对 Agent 说「跑一下 plugin_doctor」→ 应返回 `ok: true`、16 个 bundle；
+2. `设置 › 插件 › 已安装` 里能看到新装的 13 个插件；只适用网页版的几个（session-cost / context / memory-lite 的面板）要按页面提示点「显示网页版插件」才列出来；
 3. 对 Agent 说「记住：我在用手机」→ 应调用 `remember`（memory-lite），文件落到 `~/.agent-memory/`。
 
 看到 `wpac模式` 预设、技能列表里有 `wpac`，就说明预设和技能都到位了。
@@ -246,3 +246,10 @@ node verify.mjs --profile web \
 
 - `dsh-tool-token-optimizer` → `/root/workspace/backups/dsh-tool-token-optimizer-1.0.16-20261123-185220.tgz`
 - `dsh-wpac` → `/root/workspace/backups/dsh-wpac-0.8.4-20261123-185231.tgz`
+
+## 十一、2026-12-02 更新（不装 ths）
+
+- 同步本机最新代码：`dsh-plugin-fast` 修了「网页端提供的依赖被误判成缺失」的问题（`lib/installer.mjs`），其余 8 个自带插件与上次一致。
+- 按你的要求剔除 `dsh-ths`（同花顺桥接，本机是 `link:/root/开发/dsh-ths`）：payload 与 `restore.mjs` 清单里都没有它，将来重装也不会带回来。
+- `dsh-optimizer` 同日从本机 profile 移除，备份同步为 **13 个插件**（3 个内置 + 13 个安装 = 16 个 bundle）。
+- 验证：`verify.mjs` 全部通过；payload 解包后与 `~/.dsh/profiles/web/vendor/` 逐字节一致，只少了 `dsh-optimizer`。

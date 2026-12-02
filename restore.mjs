@@ -25,7 +25,6 @@ const profile = join(DSH_HOME, 'profiles', profileName)
 const VENDORED = [
   'dsh-exec-optimizer',
   '@alanzhao/dsh-memory-lite',
-  'dsh-optimizer',
   'dsh-plugin-fast',
   'dsh-session-cost',
   'dsh-tool-token-optimizer',
@@ -39,7 +38,6 @@ const NPM = ['dsh-univer-office@0.3.7', 'dsh-context@0.82.1', 'dsh-whale-widget@
 const BUNDLES = [
   'dsh-exec-optimizer',
   '@alanzhao/dsh-memory-lite',
-  'dsh-optimizer',
   'dsh-plugin-fast',
   'dsh-session-cost',
   'dsh-tool-token-optimizer',

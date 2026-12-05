@@ -32,6 +32,7 @@ const VENDORED = [
   'dsh-univer-turbo',
   'dsh-wpac',
   'dsh-pet-bibo-voice',
+  '@local/dsh-task-progress',
 ]
 const NPM = ['dsh-univer-office@0.3.7', 'dsh-context@0.82.1', 'dsh-whale-widget@0.4.2', 'dsh-pet@0.4.9']
 /** bundle 层顺序：优化 → 记忆 → 文档 → 预设 → 界面（univer-turbo 必须在 univer-office 之后） */
@@ -49,6 +50,7 @@ const BUNDLES = [
   'dsh-whale-widget',
   'dsh-pet',
   'dsh-pet-bibo-voice',
+  '@local/dsh-task-progress',
 ]
 const BASE = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-experimental-voice-input-bundle']
 

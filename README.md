@@ -4,7 +4,7 @@
 
 - 备份原环境：DSH 0.2.2-rc.3 · macOS arm64 · Node 24 · profile `desktop`
 - 本机环境：dsh-go App 1.1.0 · DSH 0.2.2-rc.1 · Node 24.22.1 · Android 16（arm64, proot）· profile `web`
-- 结果：**13 个插件**（另 3 个内置 bundle 原样保留）全部装载成功，体检 16/16 通过
+- 结果：**14 个插件**（另 3 个内置 bundle 原样保留）全部装载成功，体检 17/17 通过
 
 ## 一、装了什么
 
@@ -23,6 +23,7 @@
 | dsh-pet | 0.4.9 | 桌宠：网页内宠物、余额气泡、碎碎念、陪你聊天 | 网页模式可见；桌面窗口与托盘自动跳过 |
 | dsh-pet-bibo-voice | 0.1.0 | 给桌宠加「哔哔啵啵」语音（bibo/fish，本地合成） | 全功能，不联网不调 TTS |
 | dsh-wpac | 0.9.0 | WPAC 预设（W/P/A/C 四要素先补全再交付） | 预设 + `wpac` 技能 |
+| @local/dsh-task-progress | 0.1.0 | 请求进度：输入框上方一条进度条 + 估算百分比（本次请求干到几成） | 网页端可见；纯浏览器插件，三端同一份代码 |
 
 加载顺序（bundle 层顺序 = 覆盖顺序）：
 
@@ -253,3 +254,12 @@ node verify.mjs --profile web \
 - 按你的要求剔除 `dsh-ths`（同花顺桥接，本机是 `link:/root/开发/dsh-ths`）：payload 与 `restore.mjs` 清单里都没有它，将来重装也不会带回来。
 - `dsh-optimizer` 同日从本机 profile 移除，备份同步为 **13 个插件**（3 个内置 + 13 个安装 = 16 个 bundle）。
 - 验证：`verify.mjs` 全部通过；payload 解包后与 `~/.dsh/profiles/web/vendor/` 逐字节一致，只少了 `dsh-optimizer`。
+
+## 十二、2026-12-05 更新（请求进度）
+
+- 新增 `@local/dsh-task-progress@0.1.0`（`link:/root/开发/dsh-task-progress`，已公开到 [bigfatdsh/dsh-task-progress](https://github.com/bigfatdsh/dsh-task-progress)）：模型处理请求时，在输入框正上方显示一条进度条和「约 42%」。
+- 它是**单次请求**的完成度估计，不是任务清单：没有条目、没有清单；只读会话快照里的 `running`，按「已运行时间 ÷ 该会话历次请求平均耗时」估算，每完成一轮用真实耗时回填，同会话越用越准；运行中封顶 97%，结束才 100%，随后收起。
+- 纯浏览器插件：不嗅探 UA，按容器宽度两档自适应（560 / 420px），只用主题令牌，iOS / Android / Windows 同一份代码。
+- 备份内容：`payload/dsh-task-progress/`（12 个文件，不含 `.git`），`restore.mjs` 的 `VENDORED` 与 `BUNDLES` 末尾各加一行，安装后仍排在最后、不影响其它插件的覆盖顺序。
+- 仍然不装 `dsh-ths`（按你的要求）与 `dsh-phone-turbo`（手机操控用，备份里原本没有；需要时再加）。
+- 验证：`payload.tar.gz` 解包后与 `/root/开发/dsh-task-progress` 逐字节一致；`node verify.mjs` 组合树检查通过。

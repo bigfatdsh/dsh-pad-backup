@@ -9,7 +9,7 @@
  * 前提：DSH 已经启动过一次，~/.dsh/profiles/web 存在。
  * 装完要重启 App（引擎只在启动时装载 bundle）。
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync, cpSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync, cpSync, rmSync, lstatSync, realpathSync, symlinkSync, readdirSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { fileURLToPath } from 'node:url'
@@ -32,9 +32,13 @@ const VENDORED = [
   'dsh-univer-turbo',
   'dsh-wpac',
   'dsh-pet-bibo-voice',
+  'dsh-phone-turbo',
   '@local/dsh-task-progress',
+  'dsh-custom-skill',
 ]
 const NPM = ['dsh-univer-office@0.3.7', 'dsh-context@0.82.1', 'dsh-whale-widget@0.4.2', 'dsh-pet@0.4.9']
+/** 清单外的第三方插件在还原时会被删除；这两个是本机自己的东西，永远保留。 */
+const KEEP = ['dsh-ths', '@local/dsh-local-lite-preset']
 /** bundle 层顺序：优化 → 记忆 → 文档 → 预设 → 界面（univer-turbo 必须在 univer-office 之后） */
 const BUNDLES = [
   'dsh-exec-optimizer',
@@ -50,7 +54,9 @@ const BUNDLES = [
   'dsh-whale-widget',
   'dsh-pet',
   'dsh-pet-bibo-voice',
+  'dsh-phone-turbo',
   '@local/dsh-task-progress',
+  'dsh-custom-skill',
 ]
 const BASE = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-experimental-voice-input-bundle']
 
@@ -115,6 +121,59 @@ const specs = [
 ]
 run('dsh', ['plugin', '--profile', profileName, 'add', ...specs], root)
 
+// 2b. 镜像清理：清单外的第三方插件一律删掉（KEEP 里的本机私有件除外）
+if (!process.argv.includes('--no-prune')) {
+  const p = JSON.parse(readFileSync(join(profile, 'package.json'), 'utf8'))
+  const managed = new Set([
+    ...VENDORED,
+    ...NPM.map((s) => s.replace(/@[^@/]+$/, '')),
+    ...BASE,
+    ...KEEP,
+  ])
+  const stale = Object.keys(p.dependencies || {}).filter((n) => !managed.has(n))
+  if (stale.length) {
+    log(`清理清单外插件：${stale.join(', ')}`)
+    if (!dry) run('dsh', ['plugin', '--profile', profileName, 'remove', ...stale], root)
+  } else {
+    log('清理清单外插件：无')
+  }
+}
+
+// 2c. 宿主包映射：pnpm 会把它当成多余依赖删掉，重启引擎前必须补回来
+const engineCandidates = [
+  process.env.DSH_ENGINE_ROOT,
+  '/opt/dsh',
+  (() => { try { return dirname(dirname(realpathSync(execFileSync('which', ['dsh'], { encoding: 'utf8' }).trim()))) } catch { return '' } })(),
+].filter(Boolean)
+const hostPkgRoot = engineCandidates.map((c) => join(c, 'node_modules', '@deepseek-ai')).find((d) => existsSync(d))
+if (!hostPkgRoot) {
+  console.warn('⚠ 找不到引擎的 @deepseek-ai 包目录，跳过宿主包映射（重启后插件可能 ERR_MODULE_NOT_FOUND）')
+} else {
+  const linkPath = join(profile, 'node_modules', '@deepseek-ai')
+  let current = ''
+  try { current = realpathSync(linkPath) } catch { current = '' }
+  if (current === realpathSync(hostPkgRoot)) {
+    log('宿主包映射：已就绪')
+  } else {
+    log(`宿主包映射：node_modules/@deepseek-ai → ${hostPkgRoot}`)
+    if (!dry) {
+      if (existsSync(linkPath) || lstatSync(linkPath, { throwIfNoEntry: false })) rmSync(linkPath, { recursive: true, force: true })
+      symlinkSync(hostPkgRoot, linkPath, 'dir')
+    }
+  }
+}
+
+// 2d. vendor 里清单外的目录也清掉（镜像语义，避免旧副本被误装）
+if (!process.argv.includes('--no-prune') && existsSync(vendorDir)) {
+  const keepDirs = new Set(VENDORED.map((n) => (n.includes('/') ? n.split('/')[1] : n)))
+  for (const entry of readdirSync(vendorDir)) {
+    if (!keepDirs.has(entry) && !KEEP.includes(entry)) {
+      log(`删除 vendor/${entry}（不在清单）`)
+      if (!dry) rmSync(join(vendorDir, entry), { recursive: true, force: true })
+    }
+  }
+}
+
 // 3. bundle 顺序（bundle 层的顺序就是覆盖顺序）
 if (!dry) {
   const p = JSON.parse(readFileSync(join(profile, 'package.json'), 'utf8'))
@@ -134,6 +193,10 @@ for (const [file, target] of [
 ]) {
   if (existsSync(target)) {
     log(`保留已有 ${target}`)
+    continue
+  }
+  if (!existsSync(join(root, 'settings', file))) {
+    log(`跳过 ${file}（备份里没有这份配置）`)
     continue
   }
   log(`写入 ${target}`)

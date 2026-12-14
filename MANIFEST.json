@@ -2,6 +2,7 @@
   "name": "dsh-pad-backup",
   "kind": "手机 / 平板 dsh-go 适配版用户备份",
   "source": "https://github.com/bigfatdsh/dsh-user-backup",
+  "rule": "mirror：清单 = 打包时实际开启的全部第三方插件；还原时清单外的插件会被删除（白名单除外）",
   "dsh": "0.2.2-rc.1",
   "profile": "web",
   "plugins": [
@@ -18,12 +19,47 @@
     "dsh-whale-widget@0.4.2",
     "dsh-pet@0.4.9",
     "dsh-pet-bibo-voice@0.1.0",
-    "@local/dsh-task-progress@0.1.0"
+    "dsh-phone-turbo@1.1.0",
+    "@local/dsh-task-progress@0.4.1",
+    "dsh-custom-skill@0.2.1"
+  ],
+  "vendored": [
+    "dsh-exec-optimizer",
+    "dsh-memory-lite",
+    "dsh-plugin-fast",
+    "dsh-session-cost",
+    "dsh-tool-token-optimizer",
+    "dsh-cookie-guard",
+    "dsh-univer-turbo",
+    "dsh-wpac",
+    "dsh-pet-bibo-voice",
+    "dsh-phone-turbo",
+    "dsh-task-progress",
+    "dsh-custom-skill"
+  ],
+  "registry": [
+    "dsh-univer-office@0.3.7",
+    "dsh-context@0.82.1",
+    "dsh-whale-widget@0.4.2",
+    "dsh-pet@0.4.9"
   ],
   "excluded": [
     "dsh-ths",
-    "dsh-optimizer"
+    "dsh-optimizer",
+    "@local/dsh-local-lite-preset",
+    "dsh-orb",
+    "dsh-computer-use-turbo",
+    "dsh-sd-bridge-mac",
+    "dsh-sd-turbo",
+    "dsh-wechat-media",
+    "dsh-wechat-media-turbo",
+    "dsh-bili-scroll",
+    "dshmarket"
+  ],
+  "keepOnRestore": [
+    "dsh-ths",
+    "@local/dsh-local-lite-preset"
   ],
   "restore": "tar -xzf payload.tar.gz && node restore.mjs",
-  "updatedAt": "2026-12-05T15:37:38.000Z"
+  "updatedAt": "2026-12-14T05:04:45.000Z"
 }

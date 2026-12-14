@@ -40,6 +40,9 @@ const PLUGINS = [
   'dsh-whale-widget',
   'dsh-pet',
   'dsh-pet-bibo-voice',
+  'dsh-phone-turbo',
+  '@local/dsh-task-progress',
+  'dsh-custom-skill',
 ]
 
 const snaps = existsSync(profile)

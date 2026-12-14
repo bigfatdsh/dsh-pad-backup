@@ -4,7 +4,7 @@
 
 - 备份原环境：DSH 0.2.2-rc.3 · macOS arm64 · Node 24 · profile `desktop`
 - 本机环境：dsh-go App 1.1.0 · DSH 0.2.2-rc.1 · Node 24.22.1 · Android 16（arm64, proot）· profile `web`
-- 结果：**14 个插件**（另 3 个内置 bundle 原样保留）全部装载成功，体检 17/17 通过
+- 结果：**16 个插件**（另 3 个内置 bundle 原样保留）全部装载成功，体检全绿（compose 校验 + `plugin_doctor` 19/19）
 
 ## 一、装了什么
 
@@ -23,7 +23,9 @@
 | dsh-pet | 0.4.9 | 桌宠：网页内宠物、余额气泡、碎碎念、陪你聊天 | 网页模式可见；桌面窗口与托盘自动跳过 |
 | dsh-pet-bibo-voice | 0.1.0 | 给桌宠加「哔哔啵啵」语音（bibo/fish，本地合成） | 全功能，不联网不调 TTS |
 | dsh-wpac | 0.9.0 | WPAC 预设（W/P/A/C 四要素先补全再交付） | 预设 + `wpac` 技能 |
-| @local/dsh-task-progress | 0.1.0 | 请求进度：输入框上方一条进度条 + 估算百分比（本次请求干到几成） | 网页端可见；纯浏览器插件，三端同一份代码 |
+| @local/dsh-task-progress | 0.4.1 | 请求进度：输入框上方一条进度条 + 估算百分比（有清单按清单算，没有按平均耗时估） | 网页端可见；纯浏览器插件，三端同一份代码 |
+| dsh-phone-turbo | 1.1.0 | 手机操控提速：过期元素自动改指最新屏幕、屏幕文本无损压缩、截图去重 | 全功能（只作用于 `mcp__phone__*`） |
+| dsh-custom-skill | 0.2.1 | 自定义规矩本：按模型 / 思考深度 / 工作区 / 预设 / 任务类型 / 关键词逐条把规矩送进每轮系统提示 | 设置页与侧栏面板只在网页模式；原生界面不渲染 |
 
 加载顺序（bundle 层顺序 = 覆盖顺序）：
 
@@ -263,3 +265,14 @@ node verify.mjs --profile web \
 - 备份内容：`payload/dsh-task-progress/`（12 个文件，不含 `.git`），`restore.mjs` 的 `VENDORED` 与 `BUNDLES` 末尾各加一行，安装后仍排在最后、不影响其它插件的覆盖顺序。
 - 仍然不装 `dsh-ths`（按你的要求）与 `dsh-phone-turbo`（手机操控用，备份里原本没有；需要时再加）。
 - 验证：`payload.tar.gz` 解包后与 `/root/开发/dsh-task-progress` 逐字节一致；`node verify.mjs` 组合树检查通过。
+
+## 十三、2026-12-14 更新（custom-skill + 镜像备份）
+
+- 新增 `dsh-custom-skill@0.2.1`（`bigfatdsh/dsh-custom-skill`）：宿主侧只注入 `systemPrompt`，每轮按条件把规矩拼成一段；另有 `/dsh-custom-skill/api/*` 路由、设置页与侧栏面板。**手机上的入口**：`设置 › 界面 › 首页 = 网页`，再进设置里的「自定义 Skill」；原生 Flutter 界面不渲染 web client 插件（与 session-cost / context 一致）。规矩库在 `~/.dsh/custom-skill/skills.json`，属于用户数据，不进备份。
+- 新增 `dsh-phone-turbo@1.1.0`：原先只是 `link:/root/开发/dsh-phone-turbo` 的本机件，这次把源码收进 `payload/dsh-phone-turbo/` 一起备份。
+- `@local/dsh-task-progress` 0.1.0 → **0.4.1**（有任务清单时按清单估算请求进度）。
+- 清掉 `dsh-optimizer` 在 `vendor/` 与 `node_modules/` 的残留（两处都已不在 bundles 里，也不在依赖里）。
+- **备份规则改成镜像**：`MANIFEST.json` 的 `plugins` 就是「打包时实际开启的全部第三方插件」；`restore.mjs` 默认删除清单外的第三方插件（`KEEP` 白名单里的 `dsh-ths`、`@local/dsh-local-lite-preset` 不动），`vendor/` 里清单外的目录也一并清掉。想保留目标机上已有的其它插件，加 `--no-prune`。
+- **修一个真实的坑**：`dsh plugin add` 会把 profile 的 `node_modules/@deepseek-ai` 宿主包映射当多余依赖删掉，之后 `dsh-context` / `dsh-univer-office` / `dsh-pet` 一启动就 `ERR_MODULE_NOT_FOUND`。restore 现在在安装后自动重建这条软链（指向引擎根，默认 `/opt/dsh`，可用 `DSH_ENGINE_ROOT` 覆盖）。
+- 验证：`node restore.mjs --dry-run` 与独立 `DSH_HOME` 下实跑通过；`node verify.mjs` 组合树全绿；`plugin_doctor` 19/19；隔离启动（独立 `DSH_HOME` + 端口 3911）零激活失败，`GET /dsh-custom-skill/api/health` 返回 `{"ok":true}`，设置页客户端 bundle 出现在首页的插件清单里。
+- 没进备份：`@local/dsh-local-lite-preset`（只在 `dependencies` 里、不在 `bundles` 里 = 当前没加载；要用就先加进 bundles）。

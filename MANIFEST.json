@@ -45,8 +45,8 @@
   ],
   "excluded": [
     "dsh-ths",
-    "dsh-optimizer",
     "@local/dsh-local-lite-preset",
+    "dsh-optimizer",
     "dsh-orb",
     "dsh-computer-use-turbo",
     "dsh-sd-bridge-mac",
@@ -56,10 +56,8 @@
     "dsh-bili-scroll",
     "dshmarket"
   ],
-  "keepOnRestore": [
-    "dsh-ths",
-    "@local/dsh-local-lite-preset"
-  ],
+  "keepOnRestore": [],
   "restore": "tar -xzf payload.tar.gz && node restore.mjs",
-  "updatedAt": "2026-12-14T05:04:45.000Z"
+  "updatedAt": "2026-12-14T05:04:45.000Z",
+  "note": "excluded 里的前三个已从本机 profile 卸载（未开启）；其余是手机不适用的桌面插件。"
 }

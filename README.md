@@ -27,6 +27,8 @@
 | dsh-phone-turbo | 1.1.0 | 手机操控提速：过期元素自动改指最新屏幕、屏幕文本无损压缩、截图去重 | 全功能（只作用于 `mcp__phone__*`） |
 | dsh-custom-skill | 0.2.1 | 自定义规矩本：按模型 / 思考深度 / 工作区 / 预设 / 任务类型 / 关键词逐条把规矩送进每轮系统提示 | 设置页与侧栏面板只在网页模式；原生界面不渲染 |
 
+> 备份只收录**当时实际开启**的插件；没开的一律删掉（`dsh-ths`、`@local/dsh-local-lite-preset` 已卸载，源码留在 `/root/开发/`）。
+
 加载顺序（bundle 层顺序 = 覆盖顺序）：
 
 ```
@@ -275,4 +277,4 @@ node verify.mjs --profile web \
 - **备份规则改成镜像**：`MANIFEST.json` 的 `plugins` 就是「打包时实际开启的全部第三方插件」；`restore.mjs` 默认删除清单外的第三方插件（`KEEP` 白名单里的 `dsh-ths`、`@local/dsh-local-lite-preset` 不动），`vendor/` 里清单外的目录也一并清掉。想保留目标机上已有的其它插件，加 `--no-prune`。
 - **修一个真实的坑**：`dsh plugin add` 会把 profile 的 `node_modules/@deepseek-ai` 宿主包映射当多余依赖删掉，之后 `dsh-context` / `dsh-univer-office` / `dsh-pet` 一启动就 `ERR_MODULE_NOT_FOUND`。restore 现在在安装后自动重建这条软链（指向引擎根，默认 `/opt/dsh`，可用 `DSH_ENGINE_ROOT` 覆盖）。
 - 验证：`node restore.mjs --dry-run` 与独立 `DSH_HOME` 下实跑通过；`node verify.mjs` 组合树全绿；`plugin_doctor` 19/19；隔离启动（独立 `DSH_HOME` + 端口 3911）零激活失败，`GET /dsh-custom-skill/api/health` 返回 `{"ok":true}`，设置页客户端 bundle 出现在首页的插件清单里。
-- 没进备份：`@local/dsh-local-lite-preset`（只在 `dependencies` 里、不在 `bundles` 里 = 当前没加载；要用就先加进 bundles）。
+- **没开的不留**：`dsh-ths`（同花顺桥接）与 `@local/dsh-local-lite-preset` 都只在 `dependencies` 里、不在 `bundles` 里（等于没加载），已从 `profiles/web` 卸载，源码仍留在 `/root/开发/` 下。`restore.mjs` 的白名单 `KEEP` 现在是空的，还原就是纯镜像。

@@ -37,8 +37,8 @@ const VENDORED = [
   'dsh-custom-skill',
 ]
 const NPM = ['dsh-univer-office@0.3.7', 'dsh-context@0.82.1', 'dsh-whale-widget@0.4.2', 'dsh-pet@0.4.9']
-/** 清单外的第三方插件在还原时会被删除；这两个是本机自己的东西，永远保留。 */
-const KEEP = ['dsh-ths', '@local/dsh-local-lite-preset']
+/** 白名单：留空 = 纯镜像，清单外的第三方插件一律删掉。想保某件本机私有插件，把名字加进来。 */
+const KEEP = []
 /** bundle 层顺序：优化 → 记忆 → 文档 → 预设 → 界面（univer-turbo 必须在 univer-office 之后） */
 const BUNDLES = [
   'dsh-exec-optimizer',

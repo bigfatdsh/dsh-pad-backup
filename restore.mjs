@@ -38,7 +38,7 @@ const VENDORED = [
 ]
 const NPM = ['dsh-univer-office@0.8.3', 'dsh-context@0.99.1', 'dsh-whale-widget@0.4.3', 'dsh-pet@0.4.14']
 /** 以 tarball 安装的插件：依赖要一起装（link: 不会装子依赖）。 */
-const TARBALLS = [{ name: 'dsh-ds-learn', file: 'dsh-ds-learn-0.22.0.tgz' }]
+const TARBALLS = [{ name: 'dsh-ds-learn', file: 'dsh-ds-learn-0.23.0.tgz' }]
 /** dsh-go 原生插件（$DSH_HOME/dsh-go/plugins）。 */
 const NATIVE = ['local-task-progress']
 /** 白名单：留空 = 纯镜像，清单外的第三方插件一律删掉。想保某件本机私有插件，把名字加进来。 */

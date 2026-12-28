@@ -27,7 +27,7 @@
 | dsh-phone-turbo | 1.1.0 | 手机操控提速：过期元素自动改指最新屏幕、屏幕文本无损压缩、截图去重 | 全功能（只作用于 `mcp__phone__*`） |
 | dsh-custom-skill | 0.2.1 | 自定义规矩本：按模型 / 思考深度 / 工作区 / 预设 / 任务类型 / 关键词逐条把规矩送进每轮系统提示 | 设置页与侧栏面板只在网页模式；原生界面不渲染 |
 
-| dsh-ds-learn | 0.22.0 | DeepSeek Learn 学习工作台：学习区、题库、错题库、测验、知识树、DSH 工作区绑定 + 导师预设 `ds-learn-tutor` | 网页端侧栏 `DS Learn`；原生界面用 `ui.json` 的 `sidebar.panellist` 座位（island），快捷胶囊「学习台」打开网页版 |
+| dsh-ds-learn | 0.23.0 | DeepSeek Learn 学习工作台：学习区、题库、错题库、测验、知识树、DSH 工作区绑定、跨平台导入（PDF/Office/HEIC/BMP/TIFF，纯 WASM/JS）+ 导师预设 `ds-learn-tutor` | 网页端侧栏 `DS Learn`；原生界面用 `ui.json` 的 `sidebar.panellist` 座位（island），快捷胶囊「学习台」打开网页版 |
 
 > 备份只收录**当时实际开启**的插件；没开的一律删掉（`dsh-ths`、`@local/dsh-local-lite-preset` 已卸载，源码留在 `/root/开发/`）。
 
@@ -310,3 +310,15 @@ node verify.mjs --profile web \
 - 界面：`ui.json` 不变（主题 / 快捷胶囊「学习台、总结、压缩」/ `sidebar.panellist: dsh-ds-learn → island`）。DS Learn 的 `main` 面板可在 App「全部功能 › 插件」或对话详情「插件」页签以网页岛打开。
 - 验证：`scripts/check.mjs` 45 项通过；全量测试 428 项中 410 通过、13 失败（缺 devDependencies typescript/esbuild + PDF fixture 环境，非运行兼容问题）、5 跳过；补 `src` 后 `workspace-binding.test.mjs` 8/8 通过；隔离启动无 warning；`plugin_doctor` 21/21；`--dump-config` 退出 0。
 - 备份：`MANIFEST.json`（`dsh-ds-learn@0.22.0`、`files` 指向新 tgz）、`restore.mjs` 的 TARBALLS 文件名、payload 均已更新；`verify.mjs` 全绿。
+
+
+## 十六、2026-12-28 DS Learn v0.23.0 更新（跨平台导入）
+
+- 上游：`bigfatdsh/dsh-ds-learn` 分支 `feat/cross-platform-import-v0.23.0`（0.23.0，包含 v0.22 的工作区绑定）；`main` 仍停在 0.9.0。本机从 0.22.0 升到 v0.23.0。
+- 适配：`engines.dsh` 从 `>=0.3.0-rc.5 <0.4.0 || >=0.4.0-rc.1 <0.5.0` 放宽为 `>=0.3.0-rc.2 <0.4.0`（本机 DSH 0.3.0-rc.2）；其余代码不改。
+  - 跨平台导入改用纯 WASM/JS（`@hyzyla/pdfium`、`utif`、`bmp-js`、`heic-decode`、`pngjs`）与宿主 `officeKit`；rc.2 宿主有 `officeKit.convert()` / `officeKit.discoverRuntime()`，PDFium 在本机 arm64/proot 下可直接加载。
+  - 槽位与 v0.22 相同（`main` / `sidebar.panellist` / `conversation.hero.agentPreset` / `conversation.session.header.actions` / `conversation.header.leading`），rc.2 均存在。
+  - 依赖新增 5 个（随 tarball 由 pnpm 安装）；备份换为 `payload/dsh-ds-learn-0.23.0.tgz`，恢复时需联网安装这些依赖。
+- 界面：`ui.json` 不变；DS Learn 的 `main` 面板从 App「全部功能 › 插件」或对话详情「插件」页签以网页岛打开。
+- 验证：`scripts/check.mjs` 56 项通过；跨平台导入 + 工作区绑定测试 34/34（补上依赖解析后；裸跑失败的 12 项只是源码软链导致找不到 pdfium 等依赖）；隔离启动无 warning；`plugin_doctor` 21/21；`--dump-config` 退出 0。
+- 备份：`MANIFEST.json`（`dsh-ds-learn@0.23.0`、`files` 新 tgz）、`restore.mjs` TARBALLS、payload 已更新；`verify.mjs` 全绿。

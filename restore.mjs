@@ -146,7 +146,7 @@ const specs = [
     const dirName = n.includes('/') ? n.split('/')[1] : n
     return `link:${join(vendorDir, dirName)}`
   }),
-  ...TARBALLS.map(({ name, file }) => `${name}@file:${join(vendorDir, file)}`),
+  ...TARBALLS.map(({ file }) => join(vendorDir, file)),
   ...NPM,
 ]
 run('dsh', ['plugin', '--profile', profileName, 'add', ...specs], root)

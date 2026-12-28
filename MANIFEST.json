@@ -3,25 +3,26 @@
   "kind": "手机 / 平板 dsh-go 适配版用户备份",
   "source": "https://github.com/bigfatdsh/dsh-user-backup",
   "rule": "mirror：清单 = 打包时实际开启的全部第三方插件；还原时清单外的插件会被删除（白名单除外）",
-  "dsh": "0.2.2-rc.1",
+  "dsh": "0.3.0-rc.2",
   "profile": "web",
   "plugins": [
-    "dsh-exec-optimizer@1.1.0",
-    "@alanzhao/dsh-memory-lite@0.4.1-adapted.1",
+    "dsh-exec-optimizer@2.2.0",
+    "@alanzhao/dsh-memory-lite@2.4.2-adapted.1",
     "dsh-plugin-fast@1.0.0",
-    "dsh-session-cost@1.1.0",
-    "dsh-tool-token-optimizer@1.1.0",
+    "dsh-session-cost@1.4.0",
+    "dsh-tool-token-optimizer@1.7.0",
     "dsh-cookie-guard@1.0.0",
-    "dsh-univer-office@0.3.7",
-    "dsh-univer-turbo@1.0.10",
-    "dsh-wpac@0.9.0",
-    "dsh-context@0.82.1",
-    "dsh-whale-widget@0.4.2",
-    "dsh-pet@0.4.9",
-    "dsh-pet-bibo-voice@0.1.0",
+    "dsh-univer-office@0.8.3",
+    "dsh-univer-turbo@1.1.0",
+    "dsh-wpac@0.10.0",
+    "dsh-context@0.99.1",
+    "dsh-whale-widget@0.4.3",
+    "dsh-pet@0.4.14",
+    "dsh-pet-bibo-voice@0.1.1",
     "dsh-phone-turbo@1.1.0",
-    "@local/dsh-task-progress@0.4.1",
-    "dsh-custom-skill@0.2.1"
+    "@local/dsh-task-progress@0.6.1",
+    "dsh-custom-skill@0.2.1",
+    "dsh-ds-learn@0.9.0"
   ],
   "vendored": [
     "dsh-exec-optimizer",
@@ -38,10 +39,10 @@
     "dsh-custom-skill"
   ],
   "registry": [
-    "dsh-univer-office@0.3.7",
-    "dsh-context@0.82.1",
-    "dsh-whale-widget@0.4.2",
-    "dsh-pet@0.4.9"
+    "dsh-univer-office@0.8.3",
+    "dsh-context@0.99.1",
+    "dsh-whale-widget@0.4.3",
+    "dsh-pet@0.4.14"
   ],
   "excluded": [
     "dsh-ths",
@@ -58,6 +59,12 @@
   ],
   "keepOnRestore": [],
   "restore": "tar -xzf payload.tar.gz && node restore.mjs",
-  "updatedAt": "2026-12-14T05:04:45.000Z",
-  "note": "excluded 里的前三个已从本机 profile 卸载（未开启）；其余是手机不适用的桌面插件。"
+  "updatedAt": "2026-12-28T05:03:06Z",
+  "note": "适配 DSH 0.3.0-rc.2 / dsh-go 2.3.3（2026-12-28）：17 个第三方插件 + 原生 local-task-progress；memory-lite 2.4.2-adapted.1 重放摘要适配；ds-learn 引擎声明放宽到 rc.2。excluded 里的前三个已从本机 profile 卸载（未开启）；其余是手机不适用的桌面插件。",
+  "files": [
+    "dsh-ds-learn@file:vendor/dsh-ds-learn-0.9.0.tgz"
+  ],
+  "native": [
+    "local-task-progress@0.1.0"
+  ]
 }

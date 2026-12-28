@@ -36,7 +36,11 @@ const VENDORED = [
   '@local/dsh-task-progress',
   'dsh-custom-skill',
 ]
-const NPM = ['dsh-univer-office@0.3.7', 'dsh-context@0.82.1', 'dsh-whale-widget@0.4.2', 'dsh-pet@0.4.9']
+const NPM = ['dsh-univer-office@0.8.3', 'dsh-context@0.99.1', 'dsh-whale-widget@0.4.3', 'dsh-pet@0.4.14']
+/** 以 tarball 安装的插件：依赖要一起装（link: 不会装子依赖）。 */
+const TARBALLS = [{ name: 'dsh-ds-learn', file: 'dsh-ds-learn-0.9.0.tgz' }]
+/** dsh-go 原生插件（$DSH_HOME/dsh-go/plugins）。 */
+const NATIVE = ['local-task-progress']
 /** 白名单：留空 = 纯镜像，清单外的第三方插件一律删掉。想保某件本机私有插件，把名字加进来。 */
 const KEEP = []
 /** bundle 层顺序：优化 → 记忆 → 文档 → 预设 → 界面（univer-turbo 必须在 univer-office 之后） */
@@ -57,6 +61,7 @@ const BUNDLES = [
   'dsh-phone-turbo',
   '@local/dsh-task-progress',
   'dsh-custom-skill',
+  'dsh-ds-learn',
 ]
 const BASE = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-experimental-voice-input-bundle']
 
@@ -111,12 +116,37 @@ for (const name of VENDORED) {
   }
 }
 
+// 1b. tarball 插件（ds-learn）：连同依赖一起安装
+for (const { file } of TARBALLS) {
+  const src = join(root, 'payload', file)
+  const dst = join(vendorDir, file)
+  log(`复制 ${file} → ${dst}`)
+  if (!dry && existsSync(src)) cpSync(src, dst)
+}
+
+// 1c. dsh-go 原生插件（App 从 $DSH_HOME/dsh-go/plugins 读取）
+const nativeDir = join(DSH_HOME, 'dsh-go', 'plugins')
+for (const name of NATIVE) {
+  const src = join(root, 'payload', 'native', name)
+  const dst = join(nativeDir, name)
+  if (!existsSync(src)) {
+    log(`跳过原生插件 ${name}（备份里没有）`)
+    continue
+  }
+  log(`复制原生插件 ${name} → ${dst}`)
+  if (!dry) {
+    mkdirSync(nativeDir, { recursive: true })
+    cpSync(src, dst, { recursive: true, force: true })
+  }
+}
+
 // 2. pnpm 安装（link: 指向 profile 内的 vendor 副本）
 const specs = [
   ...VENDORED.map((n) => {
     const dirName = n.includes('/') ? n.split('/')[1] : n
     return `link:${join(vendorDir, dirName)}`
   }),
+  ...TARBALLS.map(({ name, file }) => `${name}@file:${join(vendorDir, file)}`),
   ...NPM,
 ]
 run('dsh', ['plugin', '--profile', profileName, 'add', ...specs], root)
@@ -126,6 +156,8 @@ if (!process.argv.includes('--no-prune')) {
   const p = JSON.parse(readFileSync(join(profile, 'package.json'), 'utf8'))
   const managed = new Set([
     ...VENDORED,
+    ...TARBALLS.map((t) => t.name),
+    ...NATIVE,
     ...NPM.map((s) => s.replace(/@[^@/]+$/, '')),
     ...BASE,
     ...KEEP,
@@ -165,7 +197,10 @@ if (!hostPkgRoot) {
 
 // 2d. vendor 里清单外的目录也清掉（镜像语义，避免旧副本被误装）
 if (!process.argv.includes('--no-prune') && existsSync(vendorDir)) {
-  const keepDirs = new Set(VENDORED.map((n) => (n.includes('/') ? n.split('/')[1] : n)))
+  const keepDirs = new Set([
+    ...VENDORED.map((n) => (n.includes('/') ? n.split('/')[1] : n)),
+    ...TARBALLS.map((t) => t.file),
+  ])
   for (const entry of readdirSync(vendorDir)) {
     if (!keepDirs.has(entry) && !KEEP.includes(entry)) {
       log(`删除 vendor/${entry}（不在清单）`)
@@ -190,6 +225,7 @@ if (!dry) {
 for (const [file, target] of [
   ['optimizer.json', join(DSH_HOME, 'optimizer.json')],
   ['exec-optimizer.json', join(DSH_HOME, 'exec-optimizer.json')],
+  ['ui.json', join(DSH_HOME, 'dsh-go', 'ui.json')],
 ]) {
   if (existsSync(target)) {
     log(`保留已有 ${target}`)
@@ -200,7 +236,10 @@ for (const [file, target] of [
     continue
   }
   log(`写入 ${target}`)
-  if (!dry) cpSync(join(root, 'settings', file), target)
+  if (!dry) {
+    mkdirSync(dirname(target), { recursive: true })
+    cpSync(join(root, 'settings', file), target)
+  }
 }
 
 // 5. profile 覆盖层：手机适配只写这一层，vendor 里保留上游默认值

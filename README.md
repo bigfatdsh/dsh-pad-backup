@@ -1,31 +1,33 @@
 # 用户备份 · 手机（dsh-go）适配版
 
-把 GitHub 上 [bigfatdsh/dsh-user-backup](https://github.com/bigfatdsh/dsh-user-backup)（2026-11-17 快照，25 个插件的桌面版 desktop profile）还原到这台手机的 dsh-go 上，并按 **Android + proot + 原生 Flutter 界面 + DSH 0.2.2-rc.1** 重做了取舍与适配。
+把 GitHub 上 [bigfatdsh/dsh-user-backup](https://github.com/bigfatdsh/dsh-user-backup)（2026-11-17 快照，25 个插件的桌面版 desktop profile）还原到这台手机的 dsh-go 上，并按 **Android + proot + 原生 Flutter 界面 + DSH 0.3.0-rc.2** 重做了取舍与适配。
 
 - 备份原环境：DSH 0.2.2-rc.3 · macOS arm64 · Node 24 · profile `desktop`
-- 本机环境：dsh-go App 1.1.0 · DSH 0.2.2-rc.1 · Node 24.22.1 · Android 16（arm64, proot）· profile `web`
-- 结果：**16 个插件**（另 3 个内置 bundle 原样保留）全部装载成功，体检全绿（compose 校验 + `plugin_doctor` 19/19）
+- 本机环境：dsh-go App 2.3.3 · DSH 0.3.0-rc.2 · Node 24.22.3 · Android 17 / OPPO 平板 OPD2515（arm64, proot）· profile `web`
+- 结果：**17 个插件**（另 3 个内置 bundle + 1 个宿主 UI 扩展）全部装载成功，体检全绿（compose 校验 + `plugin_doctor` 21/21）
 
 ## 一、装了什么
 
 | 插件 | 版本 | 作用 | 手机上的形态 |
 |---|---|---|---|
-| dsh-exec-optimizer | 1.1.0 | 并行 / 重试 / 截断 / 按需加载 / 防复读 | 全功能 |
-| @alanzhao/dsh-memory-lite | 0.4.1-adapted.1 | 跨会话 Markdown 记忆 + 5 个记忆工具 | 工具全功能；标题栏胶囊属于网页端 |
+| dsh-exec-optimizer | 2.2.0 | 并行 / 重试 / 截断 / 按需加载 / 防复读 | 全功能 |
+| @alanzhao/dsh-memory-lite | 2.4.2-adapted.1 | 跨会话 Markdown 记忆 + 5 个记忆工具 | 工具全功能；标题栏胶囊属于网页端 |
 | dsh-plugin-fast | 1.0.0 | 一次调用装插件 + 体检（`plugin_install_fast` / `plugin_doctor`） | 全功能（已修手机版路径探测） |
-| dsh-session-cost | 1.1.0 | 本轮 / 本会话花费、峰谷价 | 数据随会话；展示在网页端 |
-| dsh-tool-token-optimizer | 1.1.0 | 工具结果落盘前压缩（省 token） | 全功能 |
+| dsh-session-cost | 1.4.0 | 本轮 / 本会话花费、峰谷价 | 数据随会话；展示在网页端 |
+| dsh-tool-token-optimizer | 1.7.0 | 工具结果落盘前压缩（省 token） | 全功能 |
 | dsh-cookie-guard | 1.0.0 | 清理登录 Cookie 累积，防 Web UI 打不开 | 全功能（网页模式下最有用） |
-| dsh-context | 0.82.1 | Context 标签页、`/context` 命令、上下文看板 | 命令与工具可用；标签页在网页端 |
-| dsh-univer-office | 0.3.7 | Univer 文档 / 表格 / 幻灯片工具（`.univer` 与 xlsx/docx/pptx 导入导出） | 全功能；预览截图需要 Chromium，这台没装 |
-| dsh-univer-turbo | 1.0.10 | 把 14 个 `univer_*` 收成一个 `univer` 门面 + 结果压缩 | 全功能 |
-| dsh-whale-widget | 0.4.2 | 右下角余额 / 用量小鲸鱼挂件 | 只在网页模式可见 |
-| dsh-pet | 0.4.9 | 桌宠：网页内宠物、余额气泡、碎碎念、陪你聊天 | 网页模式可见；桌面窗口与托盘自动跳过 |
-| dsh-pet-bibo-voice | 0.1.0 | 给桌宠加「哔哔啵啵」语音（bibo/fish，本地合成） | 全功能，不联网不调 TTS |
-| dsh-wpac | 0.9.0 | WPAC 预设（W/P/A/C 四要素先补全再交付） | 预设 + `wpac` 技能 |
-| @local/dsh-task-progress | 0.4.1 | 请求进度：输入框上方一条进度条 + 估算百分比（有清单按清单算，没有按平均耗时估） | 网页端可见；纯浏览器插件，三端同一份代码 |
+| dsh-context | 0.99.1 | Context 标签页、`/context` 命令、上下文看板 | 命令与工具可用；标签页在网页端 |
+| dsh-univer-office | 0.8.3 | Univer 文档 / 表格 / 幻灯片工具（`.univer` 与 xlsx/docx/pptx 导入导出） | 全功能；预览截图需要 Chromium，这台没装 |
+| dsh-univer-turbo | 1.1.0 | 把 14 个 `univer_*` 收成一个 `univer` 门面 + 结果压缩 | 全功能 |
+| dsh-whale-widget | 0.4.3 | 右下角余额 / 用量小鲸鱼挂件 | 只在网页模式可见 |
+| dsh-pet | 0.4.14 | 桌宠：网页内宠物、余额气泡、碎碎念、陪你聊天 | 网页模式可见；桌面窗口与托盘自动跳过 |
+| dsh-pet-bibo-voice | 0.1.1 | 给桌宠加「哔哔啵啵」语音（bibo/fish，本地合成） | 全功能，不联网不调 TTS |
+| dsh-wpac | 0.10.0 | WPAC 预设（W/P/A/C 四要素先补全再交付） | 预设 + `wpac` 技能 |
+| @local/dsh-task-progress | 0.6.1 | 请求进度：输入框上方一条进度条 + 估算百分比（有清单按清单算，没有按平均耗时估） | 网页端可见；纯浏览器插件，三端同一份代码 |
 | dsh-phone-turbo | 1.1.0 | 手机操控提速：过期元素自动改指最新屏幕、屏幕文本无损压缩、截图去重 | 全功能（只作用于 `mcp__phone__*`） |
 | dsh-custom-skill | 0.2.1 | 自定义规矩本：按模型 / 思考深度 / 工作区 / 预设 / 任务类型 / 关键词逐条把规矩送进每轮系统提示 | 设置页与侧栏面板只在网页模式；原生界面不渲染 |
+
+| dsh-ds-learn | 0.9.0 | DeepSeek Learn 学习工作台：学习区、题库、错题库、测验、知识树 + 导师预设 `ds-learn-tutor` | 网页端侧栏 `DS Learn`；原生界面用 `ui.json` 的 `sidebar.panellist` 座位（island），快捷胶囊「学习台」打开网页版 |
 
 > 备份只收录**当时实际开启**的插件；没开的一律删掉（`dsh-ths`、`@local/dsh-local-lite-preset` 已卸载，源码留在 `/root/开发/`）。
 
@@ -48,6 +50,11 @@ dsh-context
 dsh-whale-widget
 dsh-pet
 dsh-pet-bibo-voice
+dsh-phone-turbo
+@local/dsh-task-progress
+dsh-custom-skill
+dsh-ds-learn
+@deepseek-ai/dsh-client-ui-exec-host
 ```
 
 ## 二、舍掉了什么，为什么
@@ -278,3 +285,15 @@ node verify.mjs --profile web \
 - **修一个真实的坑**：`dsh plugin add` 会把 profile 的 `node_modules/@deepseek-ai` 宿主包映射当多余依赖删掉，之后 `dsh-context` / `dsh-univer-office` / `dsh-pet` 一启动就 `ERR_MODULE_NOT_FOUND`。restore 现在在安装后自动重建这条软链（指向引擎根，默认 `/opt/dsh`，可用 `DSH_ENGINE_ROOT` 覆盖）。
 - 验证：`node restore.mjs --dry-run` 与独立 `DSH_HOME` 下实跑通过；`node verify.mjs` 组合树全绿；`plugin_doctor` 19/19；隔离启动（独立 `DSH_HOME` + 端口 3911）零激活失败，`GET /dsh-custom-skill/api/health` 返回 `{"ok":true}`，设置页客户端 bundle 出现在首页的插件清单里。
 - **没开的不留**：`dsh-ths`（同花顺桥接）与 `@local/dsh-local-lite-preset` 都只在 `dependencies` 里、不在 `bundles` 里（等于没加载），已从 `profiles/web` 卸载，源码仍留在 `/root/开发/` 下。`restore.mjs` 的白名单 `KEEP` 现在是空的，还原就是纯镜像。
+
+
+## 十四、2026-12-28 更新（DSH 0.3.0-rc.2 / dsh-go 2.3.3）
+
+- 引擎升级后全面核对 17 个开启插件的上游：`dsh-context` 0.99.1、`dsh-pet` 0.4.14、`dsh-whale-widget` 0.4.3、`dsh-univer-office` 0.8.3（原生支持 0.3.0，不再需要 0.7.0-dsh030 fork）、`dsh-exec-optimizer` 2.2.0、`dsh-session-cost` 1.4.0、`dsh-tool-token-optimizer` 1.7.0、`dsh-univer-turbo` 1.1.0、`dsh-wpac` 0.10.0、`dsh-pet-bibo-voice` 0.1.1、`dsh-task-progress` 0.6.1、`dsh-custom-skill`/`dsh-phone-turbo`/`dsh-cookie-guard` 核对后保持。
+- `memory-lite` 0.4.1-adapted.1 → **2.4.2-adapted.1**：上游 2.4.2 的 `bulletLines` 已修 `- -` 与重复行；本地只保留 `summaryOf` 的摘要归一化补丁。
+- `wpac` 0.10.0 的工具面用 `scripts/adapt-tools.mjs --write` 重生成（宿主没有 `tool-office`；152 行，`--check` 一致）。
+- `dsh-plugin-fast` 静态 import 检查改为跳过 >1 MB 的打包产物（`univer-office` 0.8.3、`ds-learn` client 的文档/模板字符串会被误报）；体检在引擎重启后生效。
+- 新增 `dsh-ds-learn@0.9.0`：上游要求 `engines.dsh >=0.3.0-rc.5`，本机 0.3.0-rc.2；已把引擎声明放宽到 `>=0.3.0-rc.2 <0.4.0` 试装，隔离启动无激活警告。以 tarball 安装（依赖随装），备份放进 `payload/dsh-ds-learn-0.9.0.tgz`，`restore.mjs` 用 `dsh-ds-learn@file:` 安装。
+- `local-task-progress` 原生插件 0.1.0：`engines.dsh` 从 `<0.3.0-0` 放宽到 `>=0.2.1-rc.2 <0.4.0`，并纳入备份 `payload/native/`。
+- 平板 UI：新增 `dsh-go/ui.json`（严格 JSON，检查器通过）：主题跟随系统；输入框上方快捷胶囊「学习台 / 总结 / 压缩」；`plugins.seats` 把 `dsh-ds-learn` 的 `sidebar.panellist` 部分设为 `island`。注意当前 App 只接线 `theme.mode`、`composer.quickActions`、`hide.pluginCapsule`、`plugins.seats`；`density` / `shortcuts` / `header` 等只校验未接线。已把这份 ui.json 放进 `settings/ui.json`，还原时若目标不存在则补上。
+- 备份：`MANIFEST.json` 的 `dsh` 改为 `0.3.0-rc.2`，`plugins` 17 项，新增 `files`（ds-learn tarball）与 `native`；`restore.mjs` / `rollback.mjs` 同步更新；`verify.mjs` 全绿；payload 重建（含 ds-learn tgz 与原生插件）。

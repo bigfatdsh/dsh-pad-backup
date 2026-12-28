@@ -9,7 +9,7 @@
  *   node rollback.mjs --yes --snap .user-backup-2026-...
  *
  * 回滚会：还原 package.json / cordis.patch.yml / compatibility.json，
- *         卸载本包装进去的 9 个插件，删掉 profile/vendor，
+ *         卸载本包装进去的全部第三方插件，删掉 profile/vendor，
  *         保留 ~/.dsh/optimizer.json 与 exec-optimizer.json（不删你的设置）。
  */
 import { existsSync, readdirSync, readFileSync, rmSync, cpSync, writeFileSync } from 'node:fs'
@@ -28,7 +28,6 @@ const snapFlag = argv.indexOf('--snap')
 const PLUGINS = [
   'dsh-exec-optimizer',
   '@alanzhao/dsh-memory-lite',
-  'dsh-optimizer',
   'dsh-plugin-fast',
   'dsh-session-cost',
   'dsh-tool-token-optimizer',
@@ -43,6 +42,7 @@ const PLUGINS = [
   'dsh-phone-turbo',
   '@local/dsh-task-progress',
   'dsh-custom-skill',
+  'dsh-ds-learn',
 ]
 
 const snaps = existsSync(profile)

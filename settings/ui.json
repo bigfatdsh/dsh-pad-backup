@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "theme": { "mode": "system" },
+  "composer": {
+    "quickActions": [
+      { "label": "学习台", "action": { "type": "open", "page": "web" } },
+      { "label": "总结", "action": { "type": "send", "text": "总结上面的对话，列三条要点" } },
+      { "label": "压缩", "action": { "type": "command", "name": "compact" } }
+    ]
+  },
+  "plugins": {
+    "seats": {
+      "sidebar.panellist": { "dsh-ds-learn": "island" }
+    }
+  }
+}

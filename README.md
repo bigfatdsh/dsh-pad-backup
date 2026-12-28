@@ -27,7 +27,7 @@
 | dsh-phone-turbo | 1.1.0 | 手机操控提速：过期元素自动改指最新屏幕、屏幕文本无损压缩、截图去重 | 全功能（只作用于 `mcp__phone__*`） |
 | dsh-custom-skill | 0.2.1 | 自定义规矩本：按模型 / 思考深度 / 工作区 / 预设 / 任务类型 / 关键词逐条把规矩送进每轮系统提示 | 设置页与侧栏面板只在网页模式；原生界面不渲染 |
 
-| dsh-ds-learn | 0.9.0 | DeepSeek Learn 学习工作台：学习区、题库、错题库、测验、知识树 + 导师预设 `ds-learn-tutor` | 网页端侧栏 `DS Learn`；原生界面用 `ui.json` 的 `sidebar.panellist` 座位（island），快捷胶囊「学习台」打开网页版 |
+| dsh-ds-learn | 0.22.0 | DeepSeek Learn 学习工作台：学习区、题库、错题库、测验、知识树、DSH 工作区绑定 + 导师预设 `ds-learn-tutor` | 网页端侧栏 `DS Learn`；原生界面用 `ui.json` 的 `sidebar.panellist` 座位（island），快捷胶囊「学习台」打开网页版 |
 
 > 备份只收录**当时实际开启**的插件；没开的一律删掉（`dsh-ths`、`@local/dsh-local-lite-preset` 已卸载，源码留在 `/root/开发/`）。
 
@@ -297,3 +297,16 @@ node verify.mjs --profile web \
 - `local-task-progress` 原生插件 0.1.0：`engines.dsh` 从 `<0.3.0-0` 放宽到 `>=0.2.1-rc.2 <0.4.0`，并纳入备份 `payload/native/`。
 - 平板 UI：新增 `dsh-go/ui.json`（严格 JSON，检查器通过）：主题跟随系统；输入框上方快捷胶囊「学习台 / 总结 / 压缩」；`plugins.seats` 把 `dsh-ds-learn` 的 `sidebar.panellist` 部分设为 `island`。注意当前 App 只接线 `theme.mode`、`composer.quickActions`、`hide.pluginCapsule`、`plugins.seats`；`density` / `shortcuts` / `header` 等只校验未接线。已把这份 ui.json 放进 `settings/ui.json`，还原时若目标不存在则补上。
 - 备份：`MANIFEST.json` 的 `dsh` 改为 `0.3.0-rc.2`，`plugins` 17 项，新增 `files`（ds-learn tarball）与 `native`；`restore.mjs` / `rollback.mjs` 同步更新；`verify.mjs` 全绿；payload 重建（含 ds-learn tgz 与原生插件）。
+
+
+## 十五、2026-12-28 DS Learn v0.22.0 更新（工作区绑定）
+
+- 上游：`bigfatdsh/dsh-ds-learn` 分支 `feat/workspace-binding-v0.22.0`（0.22.0，含 v0.19/v0.21 的提交；`main` 仍是 0.9.0）。本机从 0.9.0 升到 v0.22.0。
+- 适配：`engines.dsh` 从 `>=0.3.0-rc.5 <0.4.0` 放宽为 `>=0.3.0-rc.2 <0.4.0`（本机 DSH 0.3.0-rc.2）；其余代码不改。
+  - v0.22 用到的槽位（`main` / `sidebar.panellist` / `conversation.hero.agentPreset` / `conversation.session.header.actions` / `conversation.hero.options` / `conversation.header.leading`）在 rc.2 宿主中都存在。
+  - 工作区绑定用宿主 `workspaceRegistry`（rc.2 有 `create` / `get` / `list` / `resolveByPath`），对缺失能力有降级处理（`WORKSPACE_UNAVAILABLE` / `registry_unavailable`）。
+  - 导师预设工具面仍是 33 项自有 + 30 项宿主标准装配。
+  - 7 个 npm 依赖版本未变；以 tarball 安装（`file:`），备份换为 `payload/dsh-ds-learn-0.22.0.tgz`。
+- 界面：`ui.json` 不变（主题 / 快捷胶囊「学习台、总结、压缩」/ `sidebar.panellist: dsh-ds-learn → island`）。DS Learn 的 `main` 面板可在 App「全部功能 › 插件」或对话详情「插件」页签以网页岛打开。
+- 验证：`scripts/check.mjs` 45 项通过；全量测试 428 项中 410 通过、13 失败（缺 devDependencies typescript/esbuild + PDF fixture 环境，非运行兼容问题）、5 跳过；补 `src` 后 `workspace-binding.test.mjs` 8/8 通过；隔离启动无 warning；`plugin_doctor` 21/21；`--dump-config` 退出 0。
+- 备份：`MANIFEST.json`（`dsh-ds-learn@0.22.0`、`files` 指向新 tgz）、`restore.mjs` 的 TARBALLS 文件名、payload 均已更新；`verify.mjs` 全绿。

@@ -22,7 +22,7 @@
     "dsh-phone-turbo@1.1.0",
     "@local/dsh-task-progress@0.6.1",
     "dsh-custom-skill@0.2.1",
-    "dsh-ds-learn@0.9.0"
+    "dsh-ds-learn@0.22.0"
   ],
   "vendored": [
     "dsh-exec-optimizer",
@@ -59,10 +59,10 @@
   ],
   "keepOnRestore": [],
   "restore": "tar -xzf payload.tar.gz && node restore.mjs",
-  "updatedAt": "2026-12-28T05:03:06Z",
-  "note": "适配 DSH 0.3.0-rc.2 / dsh-go 2.3.3（2026-12-28）：17 个第三方插件 + 原生 local-task-progress；memory-lite 2.4.2-adapted.1 重放摘要适配；ds-learn 引擎声明放宽到 rc.2。excluded 里的前三个已从本机 profile 卸载（未开启）；其余是手机不适用的桌面插件。",
+  "updatedAt": "2026-12-28T05:56:30Z",
+  "note": "适配 DSH 0.3.0-rc.2 / dsh-go 2.3.3（2026-12-28）：17 个第三方插件 + 原生 local-task-progress；memory-lite 2.4.2-adapted.1 重放摘要适配；ds-learn 0.22.0（分支 feat/workspace-binding-v0.22.0，引擎声明放宽到 rc.2）。excluded 里的前三个已从本机 profile 卸载（未开启）；其余是手机不适用的桌面插件。",
   "files": [
-    "dsh-ds-learn@file:vendor/dsh-ds-learn-0.9.0.tgz"
+    "dsh-ds-learn@file:vendor/dsh-ds-learn-0.22.0.tgz"
   ],
   "native": [
     "local-task-progress@0.1.0"

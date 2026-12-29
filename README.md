@@ -27,7 +27,7 @@
 | dsh-phone-turbo | 1.1.0 | 手机操控提速：过期元素自动改指最新屏幕、屏幕文本无损压缩、截图去重 | 全功能（只作用于 `mcp__phone__*`） |
 | dsh-custom-skill | 0.2.1 | 自定义规矩本：按模型 / 思考深度 / 工作区 / 预设 / 任务类型 / 关键词逐条把规矩送进每轮系统提示 | 设置页与侧栏面板只在网页模式；原生界面不渲染 |
 
-| dsh-ds-learn | 0.23.0 | DeepSeek Learn 学习工作台：学习区、题库、错题库、测验、知识树、DSH 工作区绑定、跨平台导入（PDF/Office/HEIC/BMP/TIFF，纯 WASM/JS）+ 导师预设 `ds-learn-tutor` | 网页端侧栏 `DS Learn`；原生界面用 `ui.json` 的 `sidebar.panellist` 座位（island），快捷胶囊「学习台」打开网页版 |
+| dsh-ds-learn | 0.24.0 | DeepSeek Learn 学习工作台：学习区、题库、错题库、测验、知识树、DSH 工作区绑定、跨平台导入与导入质量（DOCX 表格 / PDF 两栏 / GBK·UTF-16 / Android 两遍上传）+ 导师预设 `ds-learn-tutor` | 网页端侧栏 `DS Learn`；原生界面用 `ui.json` 的 `sidebar.panellist` 座位（island），快捷胶囊「学习台」打开网页版 |
 
 > 备份只收录**当时实际开启**的插件；没开的一律删掉（`dsh-ths`、`@local/dsh-local-lite-preset` 已卸载，源码留在 `/root/开发/`）。
 
@@ -322,3 +322,15 @@ node verify.mjs --profile web \
 - 界面：`ui.json` 不变；DS Learn 的 `main` 面板从 App「全部功能 › 插件」或对话详情「插件」页签以网页岛打开。
 - 验证：`scripts/check.mjs` 56 项通过；跨平台导入 + 工作区绑定测试 34/34（补上依赖解析后；裸跑失败的 12 项只是源码软链导致找不到 pdfium 等依赖）；隔离启动无 warning；`plugin_doctor` 21/21；`--dump-config` 退出 0。
 - 备份：`MANIFEST.json`（`dsh-ds-learn@0.23.0`、`files` 新 tgz）、`restore.mjs` TARBALLS、payload 已更新；`verify.mjs` 全绿。
+
+
+## 十七、2026-12-29 DS Learn v0.24.0 更新（导入质量 + Android/Windows 适配）
+
+- 上游：`bigfatdsh/dsh-ds-learn` 分支 `feat/import-quality-cross-platform-v0.24.0`（0.24.0，包含 v0.22 工作区绑定与 v0.23 跨平台导入）；`main` 仍停在 0.9.0。本机从 0.23.0 升到 v0.24.0。
+- 适配：`engines.dsh` 放宽为 `>=0.3.0-rc.2 <0.4.0`（本机 DSH 0.3.0-rc.2）；其余代码不改。
+  - 新内容：统一题型-答案契约、Word 表格 / PDF 两栏 / 集中答案区与章节题号解析、文件内容签名与 GBK/UTF-16 解码、默认质量后检、Android 两遍流式分块上传。
+  - 依赖与 v0.23 相同；宿主 `agentPresets.presetForSession`、`officeKit`、`workspaceRegistry` 在 rc.2 均存在；用到的槽位不变。
+  - 备份换为 `payload/dsh-ds-learn-0.24.0.tgz`。
+- 界面：`ui.json` 不变；导入/学习面板在 App 里仍从「全部功能 › 插件」或对话详情「插件」页签以网页岛打开。
+- 验证：`scripts/check.mjs` 58 项通过；导入质量 + 跨平台 + 工作区测试 **75/76**（唯一失败是上游夹具 `test/fixtures/import-quality/windows-answer-key.txt` 被仓库 `.gitattributes` 的 `* text=auto eol=lf` 归一成 LF，而测试期望 CRLF，属上游夹具自身问题，不影响运行）；隔离启动无 warning；`plugin_doctor` 21/21；`--dump-config` 退出 0。
+- 备份：`MANIFEST.json`（`dsh-ds-learn@0.24.0`、`files` 新 tgz）、`restore.mjs` TARBALLS、payload 已更新；`verify.mjs` 全绿。
